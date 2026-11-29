@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "PIQK-uy-f3lN5LnvKqggL"
+uri = "file://attached_assets/generated_images/wgxy-cover-16x9.jpg"
+type = "image"
+title = "国家文化和旅游干部学院 培训报名系统 — 封面缩略图 16:9"
+
+[[outputs]]
+id = "4KYetEh0ju-aHaviwOttC"
+uri = "file://attached_assets/generated_images/wgxy-cover-v2.jpg"
+type = "image"
+title = "国家文化和旅游干部学院 培训报名系统 — 封面缩略图 16:9"

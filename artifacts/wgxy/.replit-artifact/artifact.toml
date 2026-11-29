@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "国家文化和旅游干部学院 培训报名系统"
+version = "1.0.0"
+id = "artifacts/wgxy"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19992
+
+[services.development]
+run = "pnpm --filter @workspace/wgxy run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/wgxy", "run", "build" ]
+publicDir = "artifacts/wgxy/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19992"
+BASE_PATH = "/"

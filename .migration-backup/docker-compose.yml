@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wgxy}
+      POSTGRES_USER: ${POSTGRES_USER:-wgxy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wgxy_password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-wgxy}:${POSTGRES_PASSWORD:-wgxy_password}@db:5432/${POSTGRES_DB:-wgxy}?schema=public}
+      APP_BASE_URL: ${APP_BASE_URL:-http://127.0.0.1:3000}
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,0 +1,37 @@
+.codex-tmp/
+
+# Dependencies and package-manager caches
+node_modules/
+.npm-cache/
+.npm-global/
+.pnpm-store/
+
+# Next.js build output
+.next/
+out/
+
+# Build, coverage, and test artifacts
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Environment files. Keep .env.example tracked.
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# SQLite runtime data
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite-*
+
+# Logs and local process files
+*.log
+.preview.pid
+preview.out.log
+preview.err.log
+.eslintcache

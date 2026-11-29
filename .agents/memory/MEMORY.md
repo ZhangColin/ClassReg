@@ -1,0 +1,3 @@
+- [WGXY migration](wgxy-migration.md) — Next.js→(Express+Prisma api-server)+(Vite/React/wouter wgxy) port; scope, conventions, gotchas.
+- [Enrollment fields](enrollment-fields.md) — adding/changing a WGXY registration field requires touching ~8 layers incl. TWO separate domain/validation.ts (frontend + backend) that must stay in sync.
+- [Student role & auth](student-auth.md) — 学员 login: account keyed by mobile created at registration, separate session cookie, one login page two tabs.

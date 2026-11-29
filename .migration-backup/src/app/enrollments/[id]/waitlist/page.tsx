@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Hourglass } from "lucide-react";
+import { PublicPageShell } from "@/components/public/page-shell";
+import { prisma } from "@/lib/db";
+
+export default async function WaitlistPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const enrollment = await prisma.enrollment.findUnique({
+    where: { id },
+    include: { trainingClass: true },
+  });
+  if (!enrollment || enrollment.status !== "WAITLIST") notFound();
+
+  return (
+    <PublicPageShell>
+      <section className="mx-auto max-w-2xl px-4 py-10">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-card">
+          <div className="border-b border-outline-variant px-6 py-10 text-center">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gold text-gold-dark shadow-card">
+              <Hourglass className="h-12 w-12" aria-hidden="true" />
+            </div>
+            <h1 className="mt-8 font-serif text-3xl font-bold text-primary">已进入候补名单</h1>
+            <p className="mt-3 text-muted">您的信息已提交，学院将按规则处理候补名额</p>
+          </div>
+
+          <div className="space-y-6 px-6 py-8">
+            <div className="rounded-lg bg-surface-container p-5 text-sm leading-7 text-muted">
+              <p className="font-semibold text-ink">{enrollment.className}</p>
+              <p className="mt-3">
+                该班次正式名额已满，您的信息已进入候补名单。如有名额释放或学院增开班次，将另行通知。
+              </p>
+            </div>
+            <Link
+              href="/"
+              className="block rounded bg-vermilion px-5 py-4 text-center font-semibold text-white hover:bg-vermilion-dark"
+            >
+              返回首页
+            </Link>
+          </div>
+        </div>
+      </section>
+    </PublicPageShell>
+  );
+}

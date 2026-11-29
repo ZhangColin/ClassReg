@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model TrainingClass {
+  id                   String            @id @default(cuid())
+  name                 String
+  category             String
+  theme                String
+  targetAudience       String
+  description          String
+  courseDirection      String
+  enrollmentStartTime  DateTime?
+  enrollmentEndTime    DateTime?
+  minOpenCount         Int               @default(40)
+  maxFormalCount       Int               @default(40)
+  waitlistEnabled      Boolean           @default(true)
+  currentFormalCount   Int               @default(0)
+  currentWaitlistCount Int               @default(0)
+  status               String            @default("DRAFT")
+  contactName          String
+  contactPhone         String
+  plannedStartTime     DateTime?
+  checkinTime          DateTime?
+  location             String?
+  durationDays         Int?
+  fee                  String?
+  checkinNotice        String?
+  attachmentUrl        String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  enrollments          Enrollment[]
+  notificationLogs     NotificationLog[]
+  reminders            AdminReminder[]
+
+  @@index([category, status])
+}
+
+model Enrollment {
+  id                 String            @id @default(cuid())
+  classId            String
+  className          String
+  name               String
+  gender             String
+  organization       String
+  position           String
+  ethnicity          String
+  mobile             String
+  status             String            @default("FORMAL")
+  notificationStatus String            @default("UNSENT")
+  source             String            @default("direct")
+  deviceType         String            @default("unknown")
+  ip                 String?
+  noticeToken        String            @unique @default(cuid())
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  trainingClass      TrainingClass     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  notificationLogs   NotificationLog[]
+
+  @@unique([classId, mobile])
+  @@index([classId, status, createdAt])
+}
+
+model NotificationLog {
+  id            String        @id @default(cuid())
+  classId       String
+  enrollmentId  String
+  mobile        String
+  content       String
+  channel       String
+  status        String
+  failReason    String?
+  sentBy        String
+  sentAt        DateTime      @default(now())
+  trainingClass TrainingClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  enrollment    Enrollment    @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@index([classId, sentAt])
+}
+
+model AdminUser {
+  id            String         @id @default(cuid())
+  username      String         @unique
+  passwordHash  String
+  role          String
+  displayName   String
+  enabled       Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  operationLogs OperationLog[]
+}
+
+model OperationLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  action      String
+  targetType  String
+  targetId    String?
+  summary     String
+  ip          String?
+  createdAt   DateTime   @default(now())
+  adminUser   AdminUser?  @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+}
+
+model AdminReminder {
+  id            String        @id @default(cuid())
+  classId       String
+  type          String
+  message       String
+  readAt        DateTime?
+  createdAt     DateTime      @default(now())
+  trainingClass TrainingClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+}
+
+model VisitEvent {
+  id         String   @id @default(cuid())
+  path       String
+  classId    String?
+  source     String
+  deviceType String
+  ipHash     String?
+  createdAt  DateTime @default(now())
+
+  @@index([path, classId, createdAt])
+}
